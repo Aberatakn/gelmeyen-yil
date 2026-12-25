@@ -1,0 +1,38 @@
+/** Dört temel mini oyun: zamanlama, hafıza, yakalama, ayıklama. */
+import { audio } from '../audio.ts';
+import { icon } from '../art/icons.ts';
+import { btn, el, t } from '../ui/dom.ts';
+import { panel, type Panel } from '../ui/panel.ts';
+export interface MiniOpts { kind: string; icon: string; bad?: string; title: string; hint?: string; level?: number }
+export function playMini(o: MiniOpts, win: () => void, lose?: () => void) {
+  let won = false; const p = panel(o.title, { cls: 'mini-card', onClose: () => { stop(); if (!won) lose?.(); } }); let stop = () => {}; if (o.hint) p.body.append(el('p', 'hint', o.hint));
+  const done = () => { won = true; stop(); audio.fxPlay('win'); p.body.append(el('p', 'win', t('m_win'))); setTimeout(() => { p.close(); win(); }, 900); };
+  stop = ({ timing, memory, catch: grab, sort } as Record<string, (p: Panel, o: MiniOpts, d: () => void) => () => void>)[o.kind](p, o, done);
+}
+const pips = (n: number) => { const e = el('div', 'pips', '<b></b>'.repeat(n)); return { e, set: (k: number) => [...e.children].forEach((c, i) => c.classList.toggle('on', i < k)) }; };
+const keyed = (f: (e: KeyboardEvent) => void) => { const h = (e: KeyboardEvent) => { if (!e.repeat) f(e); }; addEventListener('keydown', h, true); return () => removeEventListener('keydown', h, true); };
+
+function timing(p: Panel, o: MiniOpts, win: () => void) {
+  const need = 4, pp = pips(need), bar = el('div', 'tbar', `<div class="zone"></div><div class="needle">${icon(o.icon)}</div>`); p.body.append(el('p', 'how', t('m_timing', { n: need })), bar, pp.e); let hits = 0, x = 0, d = 1, z = 0.4, w = 0.24, raf = 0, last = performance.now(), over = false; const zone = bar.firstElementChild as HTMLElement, nd = bar.lastElementChild as HTMLElement;
+  const place = () => { w = 0.25 - hits * 0.03; z = 0.06 + Math.random() * (0.88 - w); zone.style.left = z * 100 + '%'; zone.style.width = w * 100 + '%'; }; place();
+  const loop = (n: number) => { const dt = Math.min(0.05, (n - last) / 1000); last = n; x += d * dt * (0.62 + hits * 0.14); if (x > 1) { x = 1; d = -1; } if (x < 0) { x = 0; d = 1; } nd.style.left = x * 100 + '%'; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
+  const hit = () => { if (over) return; if (x > z - 0.015 && x < z + w + 0.015) { hits++; pp.set(hits); audio.tone(hits); bar.classList.remove('good'); void bar.offsetWidth; bar.classList.add('good'); if (hits >= need) { over = true; cancelAnimationFrame(raf); win(); } else place(); } else { hits = Math.max(0, hits - 1); pp.set(hits); audio.fxPlay('bad'); bar.classList.remove('nope'); void bar.offsetWidth; bar.classList.add('nope'); } };
+  const b = btn(t('m_hit'), 'big', hit); p.body.append(b); const off = keyed(e => { if (['Space', 'KeyE', 'Enter'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); hit(); } }); return () => { cancelAnimationFrame(raf); off(); };
+}
+function memory(p: Panel, o: MiniOpts, win: () => void) {
+  const ks = [...new Set([o.icon, 'bell', 'star', 'cane', 'gift', 'cookie'])].slice(0, 4), rounds = 3, start = 2 + (o.level ?? 1), seq: number[] = []; let round = 0, i = 0, lock = true, alive = true; const pp = pips(rounds), st = el('p', 'state'), grid = el('div', 'mem'); const bs = ks.map((k, n) => { const b = btn(icon(k), 'mem-b c' + n, () => press(n)); grid.append(b); return b; }); p.body.append(el('p', 'how', t('m_memory')), st, grid, pp.e);
+  const lit = (n: number) => { bs[n].classList.add('lit'); audio.tone(n); setTimeout(() => bs[n].classList.remove('lit'), 330); }; const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  const show = async () => { lock = true; st.textContent = t('m_watch'); await wait(550); for (const n of seq) { if (!alive) return; lit(n); await wait(540); } st.textContent = t('m_yours'); i = 0; lock = false; }; const add = () => { while (seq.length < start + round) { const n = Math.floor(Math.random() * 4); if (seq.at(-1) !== n || Math.random() < 0.2) seq.push(n); } void show(); };
+  const press = (n: number) => { if (lock) return; lit(n); if (seq[i] !== n) { lock = true; audio.fxPlay('bad'); st.textContent = t('m_oops'); setTimeout(() => alive && show(), 900); return; } if (++i === seq.length) { lock = true; pp.set(++round); if (round === rounds) win(); else setTimeout(add, 500); } }; add(); const off = keyed(e => { const n = Number(e.key) - 1; if (n >= 0 && n < 4) press(n); }); return () => { alive = false; off(); };
+}
+function grab(p: Panel, o: MiniOpts, win: () => void) {
+  const need = 8, W = 440, H = 260, f = el('div', 'field', `<div class="basket"></div><b class="score">0/${need}</b>`), bk = f.firstElementChild as HTMLElement, sc = f.lastElementChild as HTMLElement; p.body.append(el('p', 'how', t('m_catch', { n: need })), f); let x = 0.5, got = 0, raf = 0, last = performance.now(), sp = 0, over = false; const its: { e: HTMLElement; x: number; y: number; v: number; bad: boolean }[] = [], keys = new Set<string>();
+  const kd = (e: KeyboardEvent) => { if (/Arrow|Key[AD]/.test(e.code)) { e.preventDefault(); keys.add(e.code); } }, ku = (e: KeyboardEvent) => keys.delete(e.code); addEventListener('keydown', kd); addEventListener('keyup', ku); f.onpointermove = f.onpointerdown = e => { const r = f.getBoundingClientRect(); x = (e.clientX - r.left) / r.width; };
+  const loop = (n: number) => { const dt = Math.min(0.05, (n - last) / 1000); last = n; x += (+(keys.has('ArrowRight') || keys.has('KeyD')) - +(keys.has('ArrowLeft') || keys.has('KeyA'))) * dt * 1.15; x = Math.max(0.07, Math.min(0.93, x)); bk.style.left = x * 100 + '%'; if ((sp -= dt) < 0) { sp = 0.62 - got * 0.02; const bad = Math.random() < 0.3, e = el('div', 'fall', icon(bad ? o.bad ?? 'sock' : o.icon)); f.append(e); its.push({ e, x: 0.08 + Math.random() * 0.84, y: -0.1, v: 0.36 + Math.random() * 0.2 + got * 0.018, bad }); }
+    for (let i = its.length - 1; i >= 0; i--) { const q = its[i]; q.y += q.v * dt; q.e.style.left = q.x * 100 + '%'; q.e.style.top = q.y * 100 + '%'; const c = q.y > 0.78 && q.y < 0.95 && Math.abs(q.x - x) < 0.095; if (c) { if (q.bad) { got = Math.max(0, got - 1); audio.fxPlay('bad'); f.classList.remove('nope'); void f.offsetWidth; f.classList.add('nope'); } else { got++; audio.tone(got); } sc.textContent = `${got}/${need}`; } if (c || q.y > 1.1) { q.e.remove(); its.splice(i, 1); } } if (got >= need && !over) { over = true; win(); return; } raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); void W; void H;
+  return () => { cancelAnimationFrame(raf); removeEventListener('keydown', kd); removeEventListener('keyup', ku); };
+}
+function sort(p: Panel, o: MiniOpts, win: () => void) {
+  const need = 10, pp = pips(need), c = el('div', 'sortc'); let ok = 0, bad = false, over = false; const nxt = () => { bad = Math.random() < 0.45; c.innerHTML = icon(bad ? o.bad ?? 'sock' : o.icon); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }; const pick = (keep: boolean) => { if (over) return; if (keep !== bad) { pp.set(++ok); audio.tone(ok); if (ok >= need) { over = true; win(); return; } } else { ok = Math.max(0, ok - 2); pp.set(ok); audio.fxPlay('bad'); c.parentElement!.classList.remove('nope'); void c.offsetWidth; c.parentElement!.classList.add('nope'); } nxt(); };
+  const row = el('div', 'sortrow'); row.append(btn('← ' + t('m_toss'), 'alt', () => pick(false)), c, btn(t('m_keep') + ' →', '', () => pick(true))); p.body.append(el('p', 'how', t('m_sort', { n: need })), row, pp.e); nxt(); return keyed(e => { if (e.code === 'ArrowLeft' || e.code === 'KeyA') pick(false); if (e.code === 'ArrowRight' || e.code === 'KeyD') pick(true); });
+}

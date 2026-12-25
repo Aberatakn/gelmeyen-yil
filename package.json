@@ -1,0 +1,34 @@
+{
+  "name": "gelmeyen-yil",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "botlar": "tsx tests/botlar.ts",
+    "dev": "concurrently -k -n sunucu,istemci \"tsx watch server/src/index.ts --dev\" \"vite client --host\"",
+    "build": "tsc --noEmit && vite build client",
+    "start": "tsx server/src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/content.test.ts && tsx tests/backup.test.ts && tsx tests/team.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/grandstander": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4",
+    "three": "0.170.0",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.25",
+    "@types/node": "^22.20.8",
+    "@types/three": "0.170.0",
+    "concurrently": "^10.1.0",
+    "socket.io-client": "^4.8.4",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

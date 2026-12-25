@@ -1,0 +1,37 @@
+/** Oyuna özel çizilmiş SVG simgeler. Hem arayüzde hem 3B dünyada doku olarak kullanılır. */
+const K = '#2a1c22';
+const g = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><g stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+const n = 'stroke="none"';
+export const ICONS: Record<string, string> = {
+  sock: g(`<path d="M22 8h20v24c0 4 2 6 7 9 6 4 6 14-3 15H32c-8 0-12-5-11-12z" fill="#d8453f"/><path d="M21 8h22v9H21z" fill="#fff4dc"/><path d="M22 25h20M22 32h20" stroke="#fff4dc" stroke-width="4"/><path d="M50 43c-5 1-8 5-7 13" fill="none"/>`),
+  ginger: g(`<path d="M32 5a11 11 0 0 1 9 17l12 1c5 1 5 10 0 11l-10 1 6 17c1 6-7 9-10 4l-7-12-7 12c-3 5-11 2-10-4l6-17-10-1c-5-1-5-10 0-11l12-1a11 11 0 0 1 9-17z" fill="#c07a3c"/><circle cx="28" cy="15" r="1.6" fill="${K}"/><circle cx="36" cy="15" r="1.6" fill="${K}"/><path d="M28 20q4 3 8 0" fill="none" stroke="#fff4dc"/><circle cx="32" cy="30" r="2.2" fill="#d8453f" ${n}/><circle cx="32" cy="38" r="2.2" fill="#3f9a6a" ${n}/><path d="M13 27v5M51 27v5M24 52l5 2M40 52l-5 2" stroke="#fff4dc"/>`),
+  penguin: g(`<path d="M32 6c14 0 18 14 18 28 0 16-7 23-18 23s-18-7-18-23C14 20 18 6 32 6z" fill="#2c3d58"/><path d="M32 18c9-4 12 4 12 16 0 12-4 19-12 19s-12-7-12-19c0-12 3-20 12-16z" fill="#fff" ${n}/><circle cx="26" cy="23" r="2.4" fill="${K}" ${n}/><circle cx="38" cy="23" r="2.4" fill="${K}" ${n}/><path d="M28 27h8l-4 6z" fill="#ffa632"/><path d="M20 58h9M35 58h9" stroke="#ffa632" stroke-width="5"/><path d="M15 40h34v5H15z" fill="#d8453f"/>`),
+  turkey: g(`<path d="M10 40c0-14 10-22 24-22 13 0 20 9 18 21-2 11-11 15-22 15S10 50 10 40z" fill="#c9702e"/><path d="M20 30c5-6 13-7 19-5" stroke="#f2b069" stroke-width="4" fill="none"/><path d="M45 24l9-9M54 15a4 4 0 1 1 5 3 4 4 0 1 1-6 3" fill="#fff4dc"/><path d="M26 42c6-4 14-3 18 3" fill="none"/><path d="M6 52h52l-5 6H11z" fill="#dfe8ea"/>`),
+  bell: g(`<path d="M32 8c12 0 15 10 15 20 0 9 3 12 7 16H10c4-4 7-7 7-16C17 18 20 8 32 8z" fill="#ffc04a"/><path d="M24 17c-2 4-2 8-2 13" stroke="#fff0c0" stroke-width="4" fill="none"/><circle cx="32" cy="50" r="6" fill="#d8453f"/><path d="M32 8V4"/>`),
+  star: g(`<path d="M32 5l8 17 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2z" fill="#ffd45c"/><circle cx="26" cy="30" r="2" fill="${K}" ${n}/><circle cx="38" cy="30" r="2" fill="${K}" ${n}/><path d="M27 37q5 4 10 0" fill="none"/>`),
+  carrot: g(`<path d="M22 20c8-8 20-4 22 4 1 8-14 26-32 34 2-14 4-32 10-38z" fill="#ff8a2b"/><path d="M27 30l6 4M22 40l6 3" fill="none"/><path d="M38 17c0-8 4-12 9-12M40 19c5-6 11-6 15-3M41 22c6-1 10 1 13 5" stroke="#3f9a6a" stroke-width="5" fill="none"/>`),
+  gift: g(`<path d="M10 26h44v30H10z" fill="#d8453f"/><path d="M7 18h50v10H7z" fill="#e8615a"/><path d="M27 18h10v38H27z" fill="#ffd45c"/><path d="M32 18c-10 0-16-4-13-9s11 0 13 9c2-9 10-14 13-9s-3 9-13 9z" fill="#ffd45c"/>`),
+  letter: g(`<path d="M7 15h50v35H7z" fill="#fff4dc"/><path d="M7 15l25 21 25-21" fill="none"/><circle cx="32" cy="38" r="6" fill="#d8453f"/>`),
+  cane: g(`<path d="M24 56V22c0-14 20-14 20 0v4" fill="none" stroke="${K}" stroke-width="14"/><path d="M24 56V22c0-14 20-14 20 0v4" fill="none" stroke="#fff" stroke-width="9"/><path d="M24 52V22c0-14 20-14 20 0v3" fill="none" stroke="#d8453f" stroke-width="9" stroke-dasharray="6 7" stroke-linecap="butt"/>`),
+  mitten: g(`<path d="M18 44V22c0-16 24-16 24 0v6c2-5 11-7 13-1 1 5-6 8-9 17z" fill="#3a8f8a"/><path d="M16 43h32v12H16z" fill="#fff4dc"/><path d="M30 22l0 12M24 28h12M26 24l8 8M34 24l-8 8" stroke="#fff4dc" stroke-width="2"/>`),
+  flake: g(`<g stroke="#2f7fa8" stroke-width="5" fill="none"><path d="M32 6v52M9 19l46 26M55 19L9 45"/><path d="M25 10l7 7 7-7M25 54l7-7 7 7M9 28l9-3-2-9M55 36l-9 3 2 9M55 28l-9-3 2-9M9 36l9 3-2 9" stroke-width="4"/></g>`),
+  tree: g(`<path d="M28 48h8v11h-8z" fill="#7a4e2b"/><path d="M32 4l13 17h-6l11 14h-7l12 15H9l12-15h-7l11-14h-6z" fill="#2f7d5b"/><circle cx="27" cy="30" r="3" fill="#ffd45c"/><circle cx="39" cy="41" r="3" fill="#d8453f"/>`),
+  cookie: g(`<circle cx="32" cy="33" r="24" fill="#d79a55"/><circle cx="24" cy="25" r="4" fill="#6b3a22" ${n}/><circle cx="40" cy="29" r="4" fill="#6b3a22" ${n}/><circle cx="29" cy="42" r="4" fill="#6b3a22" ${n}/><circle cx="43" cy="43" r="3" fill="#6b3a22" ${n}/>`),
+  gear: g(`<path d="M27 5h10l1 8 6 3 7-4 7 8-5 6 2 7 8 2v9l-8 1-3 6 4 7-8 6-6-5-6 2-2 6h-8l-2-7-7-2-6 4-7-7 4-7-3-6-7-2v-9l8-2 2-6-4-7 7-7 7 4 6-3z" fill="#a9b8c0"/><circle cx="32" cy="33" r="9" fill="#5a7280"/>`),
+  key: g(`<circle cx="20" cy="22" r="13" fill="#ffc04a"/><circle cx="20" cy="22" r="5" fill="#fff4dc"/><path d="M29 31l25 25M44 46l6-6M50 52l6-6" stroke="${K}" stroke-width="10"/><path d="M29 31l25 25M44 46l6-6M50 52l6-6" stroke="#ffc04a" stroke-width="5"/>`),
+  tap: g(`<path d="M8 24h30c10 0 14 6 14 14v4H40v-3c0-3-2-4-5-4H8z" fill="#b9c8ce"/><path d="M22 24v-8M12 14h20" stroke="${K}" stroke-width="7"/><path d="M12 14h20" stroke="#d8453f" stroke-width="3"/><path d="M46 48c4 5 5 11 0 11s-4-6 0-11z" fill="#6fc3e8"/>`),
+  clock: g(`<circle cx="32" cy="32" r="26" fill="#fff4dc"/><path d="M32 32l-2-19M32 32l-13 6" stroke-width="4"/><circle cx="32" cy="32" r="3" fill="#d8453f"/><path d="M32 8v4M32 52v4M8 32h4M52 32h4"/>`),
+  note: g(`<path d="M24 46V12l28-6v34" fill="none" stroke-width="6"/><path d="M24 20l28-6" stroke-width="6"/><ellipse cx="17" cy="47" rx="9" ry="7" fill="#d8453f"/><ellipse cx="45" cy="41" rx="9" ry="7" fill="#d8453f"/>`),
+  heart: g(`<path d="M32 56C8 38 6 24 12 15c6-8 17-5 20 4 3-9 14-12 20-4 6 9 4 23-20 41z" fill="#e0504d"/><path d="M16 24c0-5 3-8 7-7" stroke="#ffc9bd" stroke-width="4" fill="none"/>`),
+  laugh: g(`<circle cx="32" cy="32" r="26" fill="#ffd45c"/><path d="M16 26l8-4M48 26l-8-4M17 36h30c0 20-30 20-30 0z" fill="#8a2c2c"/><path d="M10 34c-6 6-4 11 0 11s5-5 0-11z" fill="#6fc3e8"/>`),
+  question: g(`<path d="M18 22c0-20 30-19 29 0-1 11-13 10-13 22" fill="none" stroke="${K}" stroke-width="13"/><path d="M18 22c0-20 30-19 29 0-1 11-13 10-13 22" fill="none" stroke="#7fd0c0" stroke-width="7"/><circle cx="34" cy="56" r="5" fill="#7fd0c0"/>`),
+  sleep: g(`<g fill="none" stroke="#5a78b8" stroke-width="6"><path d="M8 30h20L8 54h20"/><path d="M34 8h16L34 28h16"/></g>`),
+  snowball: g(`<circle cx="32" cy="33" r="23" fill="#f2f9ff"/><path d="M18 40c5 8 16 11 26 5" stroke="#a9cbe0" stroke-width="5" fill="none"/>`),
+  hand: g(`<path d="M20 34V14c0-5 7-5 7 0v14-18c0-5 7-5 7 0v18-15c0-5 7-5 7 0v18l4-7c3-4 8-1 6 4l-8 18c-3 8-23 9-26-3z" fill="#ffd9b0"/>`),
+  bolt: g(`<path d="M36 4L12 36h16l-4 24 28-34H34z" fill="#ffd45c"/>`),
+  book: g(`<path d="M8 12c10-4 18-2 24 3 6-5 14-7 24-3v40c-10-4-18-2-24 3-6-5-14-7-24-3z" fill="#fff4dc"/><path d="M32 15v40M15 22l10 2M15 31l10 2M39 24l10-2M39 33l10-2" fill="none"/>`),
+  cog: g(`<path d="M12 18h40M12 32h40M12 46h40" stroke-width="5"/><circle cx="24" cy="18" r="6" fill="#ffc04a"/><circle cx="42" cy="32" r="6" fill="#d8453f"/><circle cx="20" cy="46" r="6" fill="#3a8f8a"/>`),
+  chat: g(`<path d="M8 10h48v32H28L16 55V42H8z" fill="#fff4dc"/><path d="M18 22h28M18 31h18"/>`),
+  echo: g(`<circle cx="24" cy="18" r="9" fill="#9fe6ee"/><path d="M10 56c0-34 28-34 28 0z" fill="#9fe6ee"/><path d="M44 16c5 6 5 16 0 22M52 10c9 10 9 26 0 36" fill="none" stroke="#2f7fa8" stroke-width="5"/>`),
+};
+export const icon = (k: string, cls = '') => `<span class="ico ${cls}" aria-hidden="true">${ICONS[k] ?? ICONS.question}</span>`;

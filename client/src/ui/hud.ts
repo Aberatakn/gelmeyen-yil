@@ -1,0 +1,35 @@
+/** Oyun içi arayüz: hedef, görev, oyuncular, sohbet, istem, düğmeler. */
+import { audio } from '../audio.ts';
+import { ICONS, icon } from '../art/icons.ts';
+import { LANGS, T } from '../../../shared/i18n/index.ts';
+import { btn, el, esc, lang, onLang, poiName, setLang, t } from './dom.ts';
+import { panel } from './panel.ts';
+import type { World } from '../scene/world.ts';
+import type { Quality } from '../scene/fx.ts';
+export const EMOTES = ['heart', 'laugh', 'question', 'sleep', 'note', 'turkey'];
+export const touch = matchMedia('(pointer: coarse)').matches;
+const QN: Record<Quality, Record<string, string>> = { low: { tr: 'Düşük', en: 'Low', es: 'Baja' }, medium: { tr: 'Orta', en: 'Medium', es: 'Media' }, high: { tr: 'Yüksek', en: 'High', es: 'Alta' } };
+
+export class Hud {
+  root = el('div', 'hud'); private goal = el('div', 'goal'); private prompt = el('button', 'prompt'); players = el('div', 'players'); private chatBox = el('div', 'chat'); private log = el('div', 'chat-log'); private input = el('input'); acts = el('div', 'acts'); private em = el('div', 'emotes'); private near: string | null = null; private off: () => void; banner = el('div', 'banner'); ability: HTMLButtonElement; extra: HTMLButtonElement; private goalKey = ''; private kd: (e: KeyboardEvent) => void;
+  constructor(private world: World, private o: { chat?: (s: string) => void; emote?: (k: string) => void; notebook: () => void; quit: () => void; ability?: () => void; extra?: () => void; relabel: () => void }) {
+    const top = el('div', 'topbtns'); top.append(this.round('book', 'notebook', o.notebook), this.round('question', 'help', help), this.round('cog', 'settings', () => settings(world, o.quit))); this.prompt.hidden = true; this.prompt.onclick = () => world.use(); this.banner.hidden = true;
+    this.ability = this.round('bolt', 'helpAbility', () => o.ability?.(), 'Q'); this.extra = this.round('echo', 'echoBtn', () => o.extra?.(), 'R'); this.ability.hidden = !o.ability; this.extra.hidden = true; const th = this.round('snowball', 'helpThrow', () => world.throwDir(), '␣'), us = this.round('hand', 'helpAct', () => world.use(), 'E'); us.classList.add('main'); this.acts.append(this.extra, this.ability, th, us); if (!touch) { th.hidden = us.hidden = true; }
+    this.input.maxLength = 160; const f = el('form', 'chat-form'); f.append(this.input); f.onsubmit = e => { e.preventDefault(); const s = this.input.value.trim(); if (s) o.chat?.(s); this.input.value = ''; this.input.blur(); }; this.chatBox.append(this.log, f); this.chatBox.hidden = !o.chat; EMOTES.forEach((k, i) => { const b = btn(icon(k) + `<kbd>${i + 1}</kbd>`, 'emo', () => o.emote?.(k)); this.em.append(b); }); this.em.hidden = !o.emote;
+    this.root.append(this.goal, this.players, top, this.banner, this.prompt, this.chatBox, this.acts, this.em); document.querySelector('#ui')!.append(this.root); this.off = onLang(() => { this.label(); this.setNear(this.near); o.relabel(); }) as unknown as () => void; this.label();
+    this.kd = e => { if (document.activeElement === this.input) { if (e.code === 'Escape') this.input.blur(); return; } if (world.locked || document.activeElement?.tagName === 'INPUT') return; if (e.code === 'Enter' && o.chat) { e.preventDefault(); this.input.focus(); } if (e.code === 'Tab') { e.preventDefault(); o.notebook(); } const n = Number(e.key) - 1; if (n >= 0 && n < 6) o.emote?.(EMOTES[n]); if (e.code === 'KeyR') o.extra?.(); }; addEventListener('keydown', this.kd);
+  }
+  private label() { this.input.placeholder = t('say') + (touch ? '' : ' (Enter)'); this.input.setAttribute('aria-label', t('say')); this.root.querySelectorAll<HTMLElement>('[data-l]').forEach(e => { e.title = t(e.dataset.l!); e.setAttribute('aria-label', e.title); }); }
+  private round(ic: string, l: string, f: () => void, key = '') { const b = btn(icon(ic) + (key && !touch ? `<kbd>${key}</kbd>` : ''), 'round', f); b.dataset.l = l; return b; }
+  setGoal(o: { head: string; text: string; cur?: number; max?: number; mine?: string; mineStep?: string }) { const bar = o.max ? `<div class="meter"><i style="width:${Math.min(100, ((o.cur ?? 0) / o.max) * 100)}%"></i><b>${o.cur}/${o.max}</b></div>` : ''; this.goal.innerHTML = `<div class="knit"></div><div class="g-clock">23:47</div><small>${o.head}</small><p>${o.text}</p>${bar}${o.mine ? `<div class="mine"><small>${t('personal')}</small><p>${o.mine}</p>${o.mineStep ? `<em>${o.mineStep}</em>` : ''}</div>` : ''}`; const k = o.text; if (this.goalKey && k !== this.goalKey) { this.goal.classList.remove('pop'); void this.goal.offsetWidth; this.goal.classList.add('pop'); } this.goalKey = k; }
+  setNear(id: string | null) { this.near = id; this.prompt.hidden = !id; if (id) this.prompt.innerHTML = (touch ? icon('hand') : '<kbd>E</kbd>') + `<span>${poiName(id)}</span>`; }
+  chat(name: string, text: string, color: string) { const p = el('p', '', `<b style="color:${color}">${esc(name)}</b> ${esc(text)}`); this.log.append(p); while (this.log.children.length > 40) this.log.firstChild!.remove(); this.log.scrollTop = 1e6; }
+  destroy() { this.off(); removeEventListener('keydown', this.kd); this.root.remove(); }
+}
+export function help() { const p = panel(t('help')), K = (k: string, l: string) => `<div><kbd>${k}</kbd><span>${t(l)}</span></div>`; p.body.innerHTML = `<div class="keys">${K('WASD ↑↓←→', 'helpMove')}${K('E', 'helpAct')}${K('␣ / ◎', 'helpThrow')}${K('Q', 'helpAbility')}${K('1–6', 'helpEmote')}${K('Enter', 'helpChat')}${K('Tab', 'helpNotebook')}${K('R', 'helpEcho')}</div><p class="hint">${t('helpArrows')}</p>`; }
+export function settings(world: World, quit?: () => void) {
+  const p = panel(t('settings')), row = (l: string, ...bs: HTMLElement[]) => { const r = el('div', 'set'), g = el('div', 'seg'); g.append(...bs); r.append(el('span', '', l), g); p.body.append(r); }; const re = () => { p.close(); settings(world, quit); }; const seg = (txt: string, on: boolean, f: () => void) => { const b = btn(txt, 'seg-b' + (on ? ' on' : ''), () => { f(); re(); }); b.setAttribute('aria-pressed', String(on)); return b; };
+  row(t('language'), ...LANGS.map(l => seg({ tr: 'Türkçe', en: 'English', es: 'Español' }[l], l === lang, () => setLang(l)))); row(t('music'), seg(t('on'), audio.music, () => audio.setMusic(true)), seg(t('off'), !audio.music, () => audio.setMusic(false))); row(t('sfx'), seg(t('on'), audio.sfx, () => audio.setSfx(true)), seg(t('off'), !audio.sfx, () => audio.setSfx(false)));
+  row({ tr: 'Grafik', en: 'Graphics', es: 'Gráficos' }[lang], ...(['low', 'medium', 'high'] as Quality[]).map(q => seg(QN[q][lang], world.quality === q, () => { world.setQuality(q); localStorage.setItem('gy.quality', q); }))); const sz = document.documentElement.style.fontSize || '100%'; row(t('textSize'), ...['100%', '115%', '130%'].map(s => seg('A', sz === s, () => { document.documentElement.style.fontSize = s; localStorage.setItem('gy.size', s); }))); p.body.lastElementChild!.classList.add('sizes'); if (quit) p.body.append(btn(t('quit'), 'alt', () => { p.close(); quit(); }));
+}
+export const favicon = ICONS.clock; void T;
