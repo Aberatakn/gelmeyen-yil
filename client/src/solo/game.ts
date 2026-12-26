@@ -32,7 +32,7 @@ export class SoloGame {
     if (first) setTimeout(() => { audio.fxPlay('cuckoo'); talk('s1.intro'); }, 700); this.pet = window.setInterval(() => { const m = w.me, c = w.actors.get('cuckoo'); if (m && c) { c.tx = m.x - Math.cos(m.tdir) * 26 - Math.sin(m.tdir) * 16; c.ty = m.y + Math.sin(m.tdir) * 26 - Math.cos(m.tdir) * 16; c.tdir = m.tdir; c.lift = 1.15; } }, 60);
   }
   private save(show = false) { this.s.ms += Date.now() - this.since; this.since = Date.now(); localStorage.setItem(KEY, JSON.stringify(this.s)); if (show) toast(t('saved'), 'clock'); }
-  quit() { this.save(); this.echo?.destroy(); clearInterval(this.pet); this.setCake(false); this.hud.destroy(); clearDialogs(); while (stack.length) stack[0].close(); this.w.clear(); this.w.setZone('town'); this.w.attract = true; audio.play('menu'); this.onQuit(); }
+  quit() { sessionStorage.removeItem('gy.in'); this.save(); this.echo?.destroy(); clearInterval(this.pet); this.setCake(false); this.hud.destroy(); clearDialogs(); while (stack.length) stack[0].close(); this.w.clear(); this.w.setZone('town'); this.w.attract = true; audio.play('menu'); this.onQuit(); }
   private go(st: Stage) { this.s.stage = st; this.s.seen = []; this.s.sub = 0; this.save(true); this.goal(); }
 
   private enter(zone: string, at?: [number, number]) {

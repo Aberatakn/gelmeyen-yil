@@ -23,6 +23,11 @@ async function two() {
   assert.equal((await a.act('start')).ok, false, 'tek kişi başlatamaz');
   const b = new Bot(url, 'Bob', crew);
   assert.equal((await b.connect('join', { code: a.code, role: 'baker' })).err, 'taken'); b.sock.close();
+  { // Telefon: kurucu davet göndermek için uygulama değiştirir, bağlantısı kopar, bu arada arkadaşı girer
+    const crew = new Crew(), h = new Bot(url, 'Telefonlu', crew), f = new Bot(url, 'Arkadaş', crew); await h.connect('create', { role: 'baker' }); h.sock.disconnect(); await sleep(150);
+    await f.connect('join', { code: h.code }); await sleep(200); assert.equal(f.view.host, h.id, 'kuruculuk tutulmalı'); assert.equal((await f.act('start')).ok, false);
+    const back = new Bot(url, 'Telefonlu', crew); assert.equal((await back.connect('join', { code: h.code, token: h.token })).id, h.id); await sleep(200); assert.equal(back.view.host, h.id); assert.equal(back.view.my.role, 'baker'); back.sock.emit('leave'); await sleep(200); assert.equal(f.view.host, f.id, 'kendisi çıkarsa devredilir'); back.close(); f.close(); log('lobide kopan kurucu yerini ve ev sahipliğini korudu');
+  }
   assert.ok((await b.connect('join', { code: a.code, role: 'postie' })).ok);
   assert.equal((await b.act('start')).ok, false, 'yalnızca kurucu başlatır');
   const t = Date.now(); assert.ok((await a.act('start')).ok);

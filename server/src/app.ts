@@ -39,11 +39,11 @@ export function startServer(port: number, dbFile: string, secret = process.env.S
       if (res.ok) {
         // Aynı oyuncu ikinci sekmede açıldıysa eskisini kibarca kapat.
         for (const s of io.sockets.sockets.values()) if (s !== sock && s.data.pid === res.id && s.data.code === r.code) { s.data.replaced = true; s.disconnect(true); }
-        room = r; me = res.id!; sock.data = { pid: me, code: r.code }; sock.join([r.code, `${r.code}:${me}`]);
+        room = r; me = res.id!; sock.data = { pid: me, code: r.code }; sock.join([r.code, `${r.code}:${me}`]); r.save(); // yedek lobide de oyuncuya ulaşsın
       }
       if (typeof ack === 'function') ack(res);
     };
-    const exit = () => { if (room && !sock.data.replaced) room.leave(me); if (room) { sock.leave(room.code); sock.leave(`${room.code}:${me}`); } room = null; sock.data = {}; };
+    const exit = (quit = true) => { if (room && !sock.data.replaced) room.leave(me, quit); if (room) { sock.leave(room.code); sock.leave(`${room.code}:${me}`); } room = null; sock.data = {}; };
 
     let made = 0;
     sock.on('create', (d, ack) => {
@@ -70,8 +70,8 @@ export function startServer(port: number, dbFile: string, secret = process.env.S
       budget--;
       const res = room.action(me, type, d); if (typeof ack === 'function') ack(res);
     });
-    sock.on('leave', exit);
-    sock.on('disconnect', exit);
+    sock.on('leave', () => exit());
+    sock.on('disconnect', () => exit(false));
   });
 
   let prev = Date.now();

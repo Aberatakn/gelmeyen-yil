@@ -32,7 +32,7 @@ export const team1 = {
   ruleTitle: L('Sadece senin duyduğun süs şartları', 'Ornament demands only you heard', 'Exigencias de adornos que solo oíste tú'),
   noClues: L('Defterin şu an boş. Kenarına bir ördek çizmişsin.', 'Nothing here now, except a duck you doodled.', 'Ahora no hay nada, salvo un pato que dibujaste.'),
   /* çam */
-  treeHelp: L('Bir süs seç, sonra bir dala tıkla. Altı dal dolunca süsler kararını bildirir.', 'Pick an ornament, then a branch. When all six are hung, the ornaments give their verdict.', 'Elige un adorno y luego una rama. Con los seis colgados, dictarán sentencia.'),
+  treeHelp: L('Bir süs seç, sonra bir dala dokun. Altı dal dolunca süsler kararını bildirir.', 'Pick an ornament, then a branch. When all six are hung, the ornaments give their verdict.', 'Elige un adorno y luego una rama. Con los seis colgados, dictarán sentencia.'),
   treeBad: L('Çamdan homurtular geliyor: {n} şart bozuk.', 'Grumbling from the pine: {n} demands broken.', 'El abeto refunfuña: {n} exigencias incumplidas.'),
   treeGood: L('Süsler memnun. İlk kez.', 'The ornaments are pleased. A first.', 'Los adornos están contentos. Por primera vez.'),
   rule0: L('Penguen: “Yükseklik korkum var. En alt sırada olacağım.”', 'Penguin: “I am afraid of heights. Bottom row, please.”', 'Pingüino: «Tengo vértigo. Fila de abajo».'),

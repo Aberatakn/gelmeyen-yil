@@ -55,7 +55,7 @@ function solveBoxes() {
   const W = Number(board.style.getPropertyValue('--w'));
   const cells = all('.soko .cell');
   const wall = cells.map(c => c.classList.contains('wall'));
-  const goal = cells.flatMap((c, i) => (c.classList.contains('goal') ? [i] : []));
+  const goal = cells.flatMap((c, i) => (c.classList.contains('spot') ? [i] : []));
   const at = e => Number(e.style.getPropertyValue('--x')) + W * Number(e.style.getPropertyValue('--y'));
   const order = (a, b) => a - b;
   let front = [[at(one('.ada')), all('.soko .box').map(at).sort(order), []]];

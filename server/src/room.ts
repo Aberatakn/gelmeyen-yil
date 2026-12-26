@@ -27,7 +27,7 @@ export class Room {
   players = new Map<string, Player>();
   phase: View['phase'] = 'lobby'; host = ''; startedAt = 0;
   balls: Ball[] = []; snowmen: Snowman[] = [];
-  ch: Team1; dirty = true; emptySince = Date.now(); private lastSave = 0;
+  ch: Team1; dirty = true; emptySince = Date.now(); private lastSave = 0; private seats = 0;
 
   constructor(readonly code: string, private emit: (playerId: string | null, ev: string, data: unknown) => void, private persist: (d: SaveData) => void) {
     this.ch = new Team1(this, newTeam1());
@@ -88,15 +88,17 @@ export class Room {
   }
   private afterJoin(p: Player) {
     const h = this.players.get(this.host);
-    if (!h || !h.online) this.host = p.id;
+    if (!h || (!h.online && !(this.phase === 'lobby' && this.seated().includes(h)))) this.host = p.id;
     this.ch.roster(); this.dirty = true; this.save();
   }
-  leave(pid: string) {
+  /** quit: oyuncu kendisi çıktı. Yoksa bağlantı koptu; telefonda davet göndermek için uygulama değiştirmek de böyle görünür. */
+  leave(pid: string, quit = true) {
     const p = this.players.get(pid); if (!p) return;
     p.online = false; p.lastSeen = Date.now(); p.moving = false;
-    if (this.phase === 'lobby') this.players.delete(pid);
+    const lobby = this.phase === 'lobby';
+    if (lobby) { if (quit) this.players.delete(pid); }
     else { this.ch.drop(p); this.fx({ t: 'toast', key: 'dropOut', p: { name: p.name } }); }
-    if (this.host === pid) this.host = this.online()[0]?.id ?? pid;
+    if (this.host === pid && (!lobby || quit)) this.host = this.online()[0]?.id ?? pid;
     if (!this.online().length) this.emptySince = Date.now();
     this.ch.roster(); this.dirty = true; this.save();
   }
@@ -173,6 +175,11 @@ export class Room {
   /** ~15 Hz: kartopları, kardan adamlar, anlık konumlar. */
   tick(dt: number) {
     const now = Date.now();
+    if (this.phase === 'lobby') { // süresi dolan koltuklar boşalır, ev sahibi dönmediyse sıradaki devralır
+      const seats = this.seated();
+      if (seats.length !== this.seats) { this.seats = seats.length; this.dirty = true; }
+      if (!seats.some(p => p.id === this.host)) { this.host = this.online()[0]?.id ?? this.host; this.dirty = true; }
+    }
     if (this.phase !== 'lobby') {
       for (const b of this.balls) {
         b.x += b.dx * 440 * dt; b.y += b.dy * 440 * dt;
